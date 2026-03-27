@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户收货验收手册生成器 V3.6.1 - GitHub Pages前端</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f4f6fb;
+            color: #1f2d3d;
+        }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #1e50a0, #3d7be0);
+            color: #fff;
+            border-radius: 18px;
+            padding: 26px 30px;
+            box-shadow: 0 10px 28px rgba(30, 80, 160, 0.18);
+            margin-bottom: 18px;
+        }
+        .header h1 { margin: 0 0 8px 0; font-size: 30px; }
+        .header p { margin: 0; opacity: .95; line-height: 1.8; }
+
+        .backend-config {
+            background: #eef5ff;
+            border: 1px solid #d6e2f5;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .backend-config .title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e50a0;
+            margin-bottom: 8px;
+        }
+        .backend-config .hint {
+            color: #54657d;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .draft-banner {
+            display: none;
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .draft-banner.show { display: flex; }
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(31,45,61,.08);
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e50a0;
+        }
+        .section-title .badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #1e50a0;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .row { display: flex; gap: 14px; flex-wrap: wrap; }
+        .row > * { flex: 1 1 240px; }
+        .toolbar, .sub-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .sub-toolbar { margin-top: 8px; }
+        .sticky-jump {
+            position: sticky;
+            top: 10px;
+            z-index: 10;
+            background: rgba(244,246,251,.92);
+            backdrop-filter: blur(8px);
+            padding: 10px 0 6px;
+        }
+        .jump-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .jump-btn {
+            border: 1px solid #d6e2f5;
+            background: #fff;
+            color: #1e50a0;
+            border-radius: 999px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .jump-btn.active { background: #1e50a0; color: #fff; }
+        .muted { color: #6b778c; }
+        .small { font-size: 13px; }
+        .file-input-wrapper {
+            position: relative;
+            border: 2px dashed #c8d4e8;
+            border-radius: 14px;
+            padding: 18px;
+            min-height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #f9fbff;
+        }
+        .file-input-wrapper:hover { border-color: #1e50a0; }
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .btn {
+            border: none;
+            background: #1e50a0;
+            color: #fff;
+            border-radius: 10px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #174280; }
+        .btn.secondary {
+            background: #f0f4fa;
+            color: #1e50a0;
+            border: 1px solid #d6e2f5;
+        }
+        .btn.warning { background: #e6a23c; }
+        .btn.danger { background: #d9534f; }
+        .btn:disabled { opacity: .6; cursor: not-allowed; }
+        select, input[type=text], input[type=number], textarea {
+            width: 100%;
+            border: 1px solid #d6e2f5;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            background: #fff;
+        }
+        textarea { resize: vertical; min-height: 70px; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .info-box {
+            background: #f8fbff;
+            border: 1px solid #deebfb;
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .info-box .label { color: #6b778c; font-size: 13px; }
+        .info-box .value { font-size: 18px; font-weight: 700; margin-top: 6px; word-break: break-all; }
+        .door-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .door-card, .preview-item {
+            border: 1px solid #e2e8f4;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .door-card img, .preview-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            background: #eef3fb;
+        }
+        .door-card .body, .preview-item .body { padding: 12px; }
+        .helper-text { line-height: 1.8; color: #54657d; font-size: 14px; }
+        .nav-group {
+            border: 1px solid #dbe6f7;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .nav-group-header {
+            padding: 16px 18px;
+            background: #f8fbff;
+            border-bottom: 1px solid #e6eefb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .nav-group-header-left { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .nav-group-title { font-size: 18px; font-weight: 700; color: #1e50a0; }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef4ff;
+            color: #1e50a0;
+            font-size: 12px;
+        }
+        .tag.warn { background: #fff6e5; color: #b26a00; }
+        .tag.ok { background: #eef9ef; color: #2e7d32; }
+        .nav-group-body { padding: 16px 18px 20px; }
+        .nav-cards { display: grid; gap: 14px; }
+        .nav-photo-card {
+            border: 1px solid #e2e8f4;
+            border-radius: 16px;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: 46px 220px minmax(320px, 1fr);
+            gap: 14px;
+            align-items: stretch;
+            background: #fff;
+        }
+        .nav-photo-card.drag-over { border-color: #1e50a0; box-shadow: 0 0 0 2px rgba(30,80,160,.12); }
+        .drag-handle {
+            background: #edf3ff;
+            color: #1e50a0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: grab;
+            user-select: none;
+        }
+        .nav-preview-wrap { position: relative; }
+        .nav-preview-wrap img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #eef3fb;
+            display: block;
+        }
+        .seq-chip {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            background: rgba(30, 80, 160, .92);
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .nav-controls { display: grid; gap: 10px; }
+        .field-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        .field-row.two { grid-template-columns: 120px minmax(0, 1fr); }
+        .field label, .field-inline label {
+            display: block;
+            margin-bottom: 6px;
+            color: #54657d;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .field-inline { display: flex; gap: 8px; align-items: center; }
+        .field-inline input[type=checkbox] { width: 18px; height: 18px; }
+        .mini-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mini-btn {
+            border: 1px solid #d6e2f5;
+            background: #fff;
+            color: #1e50a0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .mini-btn.danger { color: #d9534f; border-color: #f4c3c0; }
+        .status-panel { display: grid; gap: 10px; }
+        .status-list { margin: 0; padding-left: 18px; color: #54657d; line-height: 1.8; }
+        .status-good { color: #2e7d32; font-weight: 700; }
+        .preview-section { display: grid; gap: 16px; }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .preview-thumbs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .preview-thumb {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #eef3fb;
+            min-height: 88px;
+        }
+        .preview-thumb img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+        .preview-thumb .num {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            background: rgba(0,0,0,.75);
+            color: #fff;
+            border-radius: 999px;
+            padding: 3px 7px;
+            font-size: 11px;
+        }
+
+        .tool-btn { background: #fff; color: #1e50a0; border: 1px solid #d6e2f5; }
+        .tool-btn.active { background: #1e50a0; color: #fff; }
+        .map-editor-shell {
+            border: 1px solid #dbe6f7;
+            border-radius: 16px;
+            background: #fbfdff;
+            overflow: hidden;
+        }
+        .map-editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e6eefb;
+            background: #f8fbff;
+        }
+        .map-editor-canvas-wrap {
+            max-height: 760px;
+            overflow: auto;
+            background: linear-gradient(45deg, #f8fbff 25%, #eef4ff 25%, #eef4ff 50%, #f8fbff 50%, #f8fbff 75%, #eef4ff 75%, #eef4ff 100%);
+            background-size: 24px 24px;
+            padding: 16px;
+        }
+        .map-editor-canvas-wrap canvas {
+            display: block;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba(30,80,160,.12);
+            border-radius: 12px;
+            cursor: crosshair;
+        }
+        .map-editor-empty {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b778c;
+            text-align: center;
+            line-height: 1.9;
+        }
+        .map-layer-summary {
+            display: grid;
+            gap: 8px;
+        }
+        .map-layer-item {
+            border: 1px solid #deebfb;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #f8fbff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .map-layer-item.active {
+            border-color: #1e50a0;
+            box-shadow: inset 0 0 0 1px rgba(30,80,160,.18);
+        }
+        .map-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+        }
+        .map-inline-note {
+            background: #f5f9ff;
+            border: 1px solid #dbe6f7;
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #54657d;
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid #e2e8f4;
+            border-radius: 14px;
+            background: #fff;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 16px;
+            background: #edf2fb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #1e50a0, #5b94ef);
+            transition: width .4s ease;
+        }
+        .hidden { display: none !important; }
+        @media (max-width: 1024px) {
+            .nav-photo-card { grid-template-columns: 1fr; }
+            .drag-handle { height: 40px; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .header, .card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>客户收货验收手册生成器 V3.6.1</h1>
+            <p>新增医院平面图路线标注工作台 | 按科室折叠整理实景图 | 同科室拖拽排序 + 手填顺序 | 生成前预检 | PDF顺序预览 | 本地草稿恢复</p>
+        </div>
+
+        <div class="backend-config card" style="padding:16px 18px;">
+        <div class="title">后端接口配置</div>
+        <div class="row" style="align-items:end;">
+            <div style="flex: 3 1 520px;">
+                <label class="small muted" for="backendBaseUrl">阿里云后端地址（必须是 HTTPS，例如 https://api.example.com）</label>
+                <input type="text" id="backendBaseUrl" placeholder="https://api.example.com">
+            </div>
+            <div style="flex: 0 0 auto; display:flex; gap:10px;">
+                <button class="btn" type="button" id="saveBackendBtn">保存地址</button>
+                <button class="btn secondary" type="button" id="testBackendBtn">测试连接</button>
+            </div>
+        </div>
+        <div class="hint" style="margin-top:8px;">GitHub Pages 是静态站点，这个页面只负责前端交互；Excel 解析、图片处理、PDF 生成仍然由阿里云后端完成。先保存后端地址，再上传文件。</div>
+    </div>
+
+    <div class="draft-banner" id="draftBanner">
+            <div>
+                <div style="font-weight:700;color:#ad6800">检测到上次未完成草稿</div>
+                <div class="small muted" id="draftBannerText">可以恢复继续编辑，也可以清空重新开始。</div>
+            </div>
+            <div class="toolbar" style="margin:0">
+                <button type="button" class="btn warning" onclick="restoreSavedDraft()">恢复草稿</button>
+                <button type="button" class="btn secondary" onclick="clearSavedDraft(true)">清空草稿</button>
+            </div>
+        </div>
+
+        <form id="generateForm" enctype="multipart/form-data">
+            <div class="card">
+                <div class="section-title"><span class="badge">1</span><span>基础资料</span></div>
+                <div class="row">
+                    <div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="excelFile" accept=".xlsx,.xls">
+                            <div>
+                                <div style="font-weight:700">导入验收信息统计表（Excel）</div>
+                                <div class="small muted" id="excelLabel">点击或拖拽上传 .xlsx / .xls 文件</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="mapFile" accept="image/*">
+                            <div>
+                                <div style="font-weight:700">导入医院平面图（可选）</div>
+                                <div class="small muted" id="mapLabel">点击上传 PNG / JPG 图片</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-grid" style="margin-top:14px">
+                    <div class="info-box">
+                        <div class="label">客户名称</div>
+                        <div class="value" id="customerNameValue">未读取</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">识别到的科室数量</div>
+                        <div class="value" id="deptCountValue">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">预计导出文件名</div>
+                        <div class="value small" id="filenamePreviewValue">未生成</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">草稿状态</div>
+                        <div class="value small" id="draftStatusValue">未保存</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title"><span class="badge">2</span><span>医院平面图路线标注（可选）</span></div>
+                <div class="helper-text">上传平面图后，可在页面内直接为<b>通用图层</b>或<b>单个科室图层</b>标注路线、文字与点位。现支持<b>汽车路线（实线）</b>、<b>步行路线（虚线）</b>、<b>汽车停靠点（P）</b>标记，文字标注可在选择模式下直接拖拽移动。生成 PDF 时，系统会优先使用科室专属标注图，若该科室没有独立标注，则回退到通用图层或原始平面图。</div>
+                <div class="toolbar" style="margin-top:14px">
+                    <select id="mapLayerSelect"></select>
+                    <input type="text" id="mapTextInput" placeholder="文字标注内容，例如：从1号门进入后右转乘电梯" style="min-width:260px">
+                    <select id="mapRouteType" style="max-width:170px" onchange="changeMapRouteType(this.value)">
+                        <option value="car">汽车路线（实线）</option>
+                        <option value="walk">步行路线（虚线）</option>
+                    </select>
+                    <select id="mapMarkerType" style="max-width:180px">
+                        <option value="start">起点</option>
+                        <option value="end">终点</option>
+                        <option value="point">点位</option>
+                        <option value="parking">汽车停靠点（P）</option>
+                        <option value="elevator">电梯</option>
+                        <option value="stairs">楼梯</option>
+                    </select>
+                </div>
+                <div class="map-editor-shell" style="margin-top:12px">
+                    <div class="map-editor-toolbar">
+                        <button type="button" class="btn tool-btn" id="mapToolSelectBtn" onclick="setMapTool('select')">选择</button>
+                        <button type="button" class="btn tool-btn" id="mapToolRouteBtn" onclick="setMapTool('route')">画路线</button>
+                        <button type="button" class="btn tool-btn" id="mapToolTextBtn" onclick="setMapTool('text')">加文字</button>
+                        <button type="button" class="btn tool-btn" id="mapToolMarkerBtn" onclick="setMapTool('marker')">放点位</button>
+                        <button type="button" class="btn secondary" onclick="finishCurrentRoute()">完成路线</button>
+                        <button type="button" class="btn secondary" onclick="cancelCurrentRoute()">取消路线</button>
+                        <button type="button" class="btn secondary" onclick="undoMapAction()">撤销</button>
+                        <button type="button" class="btn secondary" onclick="redoMapAction()">重做</button>
+                        <button type="button" class="btn secondary" onclick="deleteSelectedMapObject()">删除选中</button>
+                        <button type="button" class="btn secondary" onclick="clearCurrentMapLayer()">清空当前图层</button>
+                        <button type="button" class="btn secondary" onclick="setMapZoom(75)">75%</button>
+                        <button type="button" class="btn secondary" onclick="setMapZoom(100)">100%</button>
+                        <button type="button" class="btn secondary" onclick="setMapZoom(125)">125%</button>
+                        <button type="button" class="btn secondary" onclick="setMapZoom(150)">150%</button>
+                    </div>
+                    <div class="row" style="padding:14px">
+                        <div style="flex:2 1 760px">
+                            <div class="map-editor-canvas-wrap" id="mapCanvasWrap">
+                                <div class="map-editor-empty" id="mapEditorEmpty">请先上传医院平面图。<br>上传后可直接在页面上标注汽车/步行路线、P 停靠点、起终点和文字说明，文字支持拖拽调整位置。</div>
+                                <canvas id="mapEditorCanvas" class="hidden"></canvas>
+                            </div>
+                            <div class="map-inline-note" id="mapEditorHint" style="margin-top:12px">提示：选择“画路线”后，单击可连续落点，双击或点击“完成路线”即可结束。选择模式下可拖动文字/点位/路线，Delete 键也可删除选中对象。</div>
+                        </div>
+                        <div style="flex:1 1 300px">
+                            <div class="status-panel">
+                                <div class="info-box">
+                                    <div class="label">当前状态</div>
+                                    <div class="small muted" id="mapEditorStatus">尚未加载平面图</div>
+                                </div>
+                                <div class="info-box">
+                                    <div class="label">图层统计</div>
+                                    <div class="map-layer-summary" id="mapLayerSummary"></div>
+                                </div>
+                                <div class="info-box">
+                                    <div class="label">操作建议</div>
+                                    <ul class="status-list">
+                                        <li>通用图层适合画所有科室共用的入院路径。</li>
+                                        <li>科室图层适合补充该科室专属的最终路线。</li>
+                                        <li>汽车路线会导出为更细的实线，步行路线会导出为更细的虚线。</li>
+                                        <li>可用 P 标记汽车停靠点，文字标注可在选择模式下拖动到更合适的位置。</li>
+                                        <li>生成时会自动把通用图层叠加到对应科室图层上。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title"><span class="badge">3</span><span>科室门头照片（可选）</span></div>
+                <div class="toolbar">
+                    <select id="doorUploadDept"></select>
+                    <button type="button" class="btn secondary" onclick="document.getElementById('doorPhotoInput').click()">+ 添加门头照片</button>
+                    <button type="button" class="btn secondary" onclick="clearDoorPhotos()">清空门头照片</button>
+                </div>
+                <div class="helper-text">上传时可先选择默认科室，后面仍可单独修改。门头图仍保持原有功能，不影响PDF主流程。</div>
+                <input type="file" id="doorPhotoInput" accept="image/*" multiple class="hidden">
+                <div id="doorPhotosContainer" class="door-grid" style="margin-top:14px"></div>
+            </div>
+
+            <div class="card">
+                <div class="section-title"><span class="badge">4</span><span>实景导航照片工作台</span></div>
+                <div class="toolbar">
+                    <select id="navUploadDept"></select>
+                    <button type="button" class="btn secondary" onclick="document.getElementById('navPhotoInput').click()">+ 导入实景导航照片</button>
+                    <button type="button" class="btn secondary" onclick="expandAllGroups()">展开全部</button>
+                    <button type="button" class="btn secondary" onclick="collapseAllGroups()">折叠全部</button>
+                    <button type="button" class="btn secondary" onclick="togglePreviewSection()" id="togglePreviewBtn">隐藏PDF预览</button>
+                    <button type="button" class="btn secondary" onclick="runPrecheckAndScroll()">立即预检</button>
+                    <button type="button" class="btn secondary" onclick="saveDraftNow(true)">手动保存草稿</button>
+                    <button type="button" class="btn secondary" onclick="clearSavedDraft(false)">清空本地草稿</button>
+                </div>
+                <div class="helper-text">
+                    每科室最多 12 张；每页最多 6 张；同科室支持鼠标拖拽排序，也支持直接把顺序改成 1、2、3……；PDF 将严格按顺序号输出。新版实景页支持 5 种更接近手机导航图的黄色弯折箭头样式，并保留“箭头文字 + 备注信息”叠加。
+                </div>
+                <input type="file" id="navPhotoInput" accept="image/*" multiple class="hidden">
+
+                <div class="sticky-jump">
+                    <div class="toolbar" style="margin-bottom:8px">
+                        <div class="small muted">科室快速跳转</div>
+                    </div>
+                    <div class="jump-list" id="jumpList"></div>
+                </div>
+
+                <div class="info-grid" id="navStatsGrid" style="margin-top:14px"></div>
+                <div id="precheckPanel" class="card" style="margin-top:16px;padding:16px;background:#fafcff"></div>
+                <div id="previewSection" class="preview-section" style="margin-top:16px"></div>
+                <div id="navWorkspace" style="margin-top:16px"></div>
+            </div>
+
+            <div class="card">
+                <div class="section-title"><span class="badge">5</span><span>生成 PDF</span></div>
+                <div class="helper-text">生成文件名规则：<b>客户名称_客户验收手册_YYYYMMDD.pdf</b>。若当天重复生成同名文件，系统会自动补序号避免覆盖。</div>
+                <div class="toolbar">
+                    <button type="submit" class="btn" id="generateBtn">生成验收手册 PDF</button>
+                </div>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <div id="progressText" class="small muted">准备中...</div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const MAX_NAV_PER_DEPT = 12;
+
+const MAP_ROUTE_STYLES = {
+    car: { color: '#e86b00', width: 5, dash: [], label: '汽车路线（实线）' },
+    walk: { color: '#2e7d32', width: 3.5, dash: [16, 10], label: '步行路线（虚线）' }
+};
+const MAP_LEGEND_SCALE_FACTOR = 0.5;
+const MAP_MARKER_SCALE_FACTOR = 0.5;
+const MAP_TEXT_SCALE_FACTOR = 0.5;
+const NAV_ARROW_OPTIONS = [
+    { value: 'straight', label: '↑ 直行' },
+    { value: 'left', label: '↰ 向左' },
+    { value: 'right', label: '↱ 向右' },
+    { value: 'left_forward', label: '↖ 左前' },
+    { value: 'right_forward', label: '↗ 右前' }
+];
+function normalizeNavArrowValue(value) {
+    const mapping = {
+        straight: 'straight',
+        forward: 'straight',
+        up: 'straight',
+        down: 'straight',
+        left: 'left',
+        right: 'right',
+        left_forward: 'left_forward',
+        right_forward: 'right_forward',
+        upleft: 'left_forward',
+        upright: 'right_forward',
+        downleft: 'left',
+        downright: 'right'
+    };
+    return mapping[String(value || '').trim()] || 'straight';
+}
+function renderNavArrowOptions(selected='straight') {
+    const current = normalizeNavArrowValue(selected);
+    return NAV_ARROW_OPTIONS.map(opt => `<option value="${opt.value}" ${opt.value === current ? 'selected' : ''}>${opt.label}</option>`).join('');
+}
+function getMapRouteStyle(routeType='car') {
+    return MAP_ROUTE_STYLES[routeType] || MAP_ROUTE_STYLES.car;
+}
+        const MAX_NAV_PER_PAGE = 6;
+        const DB_NAME = 'handbook_generator_v33';
+        const MAP_GLOBAL_LAYER = '__GLOBAL__';
+        const STORE_NAME = 'drafts';
+        const DRAFT_KEY = 'latest';
+
+        let departments = [];
+        let doorPhotos = [];
+        let navPhotos = [];
+        let progressTimer = null;
+        let currentTaskId = null;
+        let pendingDraft = null;
+        let dragState = { id: null, dept: '' };
+        let saveDraftTimer = null;
+        let appFiles = { excelFile: null, mapFile: null, customerName: '' };
+        let uiState = {
+            activeDept: '',
+            collapsed: {},
+            navUploadDept: '',
+            doorUploadDept: '',
+            previewVisible: true,
+            lastSavedAt: null,
+        };
+        let mapEditor = createInitialMapEditorState();
+
+
+        function createInitialMapEditorState() {
+            return {
+                baseImage: null,
+                baseImageUrl: '',
+                naturalWidth: 0,
+                naturalHeight: 0,
+                fitScale: 1,
+                zoomPercent: 100,
+                activeLayer: MAP_GLOBAL_LAYER,
+                tool: 'select',
+                markerType: 'start',
+                routeType: 'car',
+                textDraft: '',
+                selectedId: '',
+                currentRoute: [],
+                pointerMap: null,
+                dragInfo: null,
+                annotationsByLayer: { [MAP_GLOBAL_LAYER]: [] },
+                historyByLayer: { [MAP_GLOBAL_LAYER]: [] },
+                futureByLayer: { [MAP_GLOBAL_LAYER]: [] },
+            };
+        }
+        function deepClone(value) {
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        function createId(prefix='id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+        }
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function todayStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}${mm}${dd}`;
+        }
+        function sanitizeNamePart(text) {
+            return String(text || '').replace(/[<>:\"/\\|?*]/g, '_').trim() || '客户';
+        }
+        
+function normalizeNavArrowDirection(value) {
+    return normalizeNavArrowValue(value);
+}
+
+        function fileNamePreview() {
+            const customer = sanitizeNamePart((appFiles.customerName || '客户').trim());
+            return `${customer}_客户验收手册_${todayStr()}.pdf`;
+        }
+        function getDeptLabel(dept) {
+            return dept && dept.trim() ? dept.trim() : '未分配科室';
+        }
+        function deptToken(dept) {
+            return encodeURIComponent(dept && dept.trim() ? dept.trim() : '__UNASSIGNED__');
+        }
+        function tokenToDept(token) {
+            const raw = decodeURIComponent(token || '');
+            return raw === '__UNASSIGNED__' ? '' : raw;
+        }
+        function safeDomKey(text) {
+            return encodeURIComponent(text && text.trim() ? text.trim() : '__UNASSIGNED__').replace(/[^a-zA-Z0-9]/g, '_');
+        }
+        function cloneFileData(file) {
+            if (!file) return null;
+            return { blob: file, name: file.name, type: file.type, lastModified: file.lastModified || Date.now() };
+        }
+        function restoreFileData(data) {
+            if (!data || !data.blob) return null;
+            return new File([data.blob], data.name || 'file', {
+                type: data.type || data.blob.type || '',
+                lastModified: data.lastModified || Date.now(),
+            });
+        }
+        function revokePreview(photo) {
+            if (photo && photo.previewUrl && photo.previewUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(photo.previewUrl);
+            }
+        }
+        function makeDoorPhotoRecord(file, dept='') {
+            return {
+                id: createId('door'),
+                file,
+                previewUrl: URL.createObjectURL(file),
+                dept,
+                createdAt: Date.now() + Math.random(),
+            };
+        }
+        function makeNavPhotoRecord(file, dept='') {
+            const sameDeptCount = getDeptPhotos(dept).length;
+            return {
+                id: createId('nav'),
+                file,
+                previewUrl: URL.createObjectURL(file),
+                dept,
+                arrow: 'straight',
+                overlay: '',
+                text: '',
+                seq: sameDeptCount + 1,
+                selected: false,
+                createdAt: Date.now() + Math.random(),
+            };
+        }
+        function serializeDoorPhoto(photo) {
+            return {
+                id: photo.id,
+                dept: photo.dept || '',
+                createdAt: photo.createdAt || Date.now(),
+                fileData: cloneFileData(photo.file),
+            };
+        }
+        function serializeNavPhoto(photo) {
+            return {
+                id: photo.id,
+                dept: photo.dept || '',
+                arrow: normalizeNavArrowDirection(photo.arrow || 'straight'),
+                overlay: photo.overlay || '',
+                text: photo.text || '',
+                seq: photo.seq || 1,
+                selected: !!photo.selected,
+                createdAt: photo.createdAt || Date.now(),
+                fileData: cloneFileData(photo.file),
+            };
+        }
+        function hydrateDoorPhoto(raw) {
+            const file = restoreFileData(raw.fileData);
+            if (!file) return null;
+            return {
+                id: raw.id || createId('door'),
+                dept: raw.dept || '',
+                createdAt: raw.createdAt || Date.now(),
+                file,
+                previewUrl: URL.createObjectURL(file),
+            };
+        }
+        function hydrateNavPhoto(raw) {
+            const file = restoreFileData(raw.fileData);
+            if (!file) return null;
+            return {
+                id: raw.id || createId('nav'),
+                dept: raw.dept || '',
+                arrow: normalizeNavArrowDirection(raw.arrow || 'straight'),
+                overlay: raw.overlay || '',
+                text: raw.text || '',
+                seq: Number(raw.seq || 1),
+                selected: !!raw.selected,
+                createdAt: raw.createdAt || Date.now(),
+                file,
+                previewUrl: URL.createObjectURL(file),
+            };
+        }
+        function openDraftDb() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = function(event) {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+        async function getSavedDraft() {
+            const db = await openDraftDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const request = store.get(DRAFT_KEY);
+                request.onsuccess = () => resolve(request.result || null);
+                request.onerror = () => reject(request.error);
+            });
+        }
+        async function persistDraft() {
+            const db = await openDraftDb();
+            const payload = {
+                id: DRAFT_KEY,
+                savedAt: Date.now(),
+                departments,
+                customerName: appFiles.customerName || '',
+                excelFile: cloneFileData(appFiles.excelFile),
+                mapFile: cloneFileData(appFiles.mapFile),
+                mapAnnotation: serializeMapEditorState(),
+                doorPhotos: doorPhotos.map(serializeDoorPhoto),
+                navPhotos: navPhotos.map(serializeNavPhoto),
+                uiState: {
+                    activeDept: uiState.activeDept || '',
+                    collapsed: uiState.collapsed || {},
+                    navUploadDept: uiState.navUploadDept || '',
+                    doorUploadDept: uiState.doorUploadDept || '',
+                    previewVisible: uiState.previewVisible !== false,
+                },
+            };
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                store.put(payload);
+                tx.oncomplete = () => resolve(payload.savedAt);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        function queueSaveDraft() {
+            clearTimeout(saveDraftTimer);
+            saveDraftTimer = setTimeout(() => { saveDraftNow(false); }, 900);
+        }
+        async function saveDraftNow(showToast=false) {
+            try {
+                const savedAt = await persistDraft();
+                uiState.lastSavedAt = savedAt;
+                updateDraftStatus();
+                if (showToast) alert('草稿已保存到本地浏览器。');
+            } catch (err) {
+                console.error('save draft failed', err);
+                if (showToast) alert('草稿保存失败：' + err.message);
+            }
+        }
+        async function clearSavedDraft(showAlert) {
+            try {
+                const db = await openDraftDb();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).delete(DRAFT_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                pendingDraft = null;
+                document.getElementById('draftBanner').classList.remove('show');
+                uiState.lastSavedAt = null;
+                updateDraftStatus();
+                if (showAlert) alert('本地草稿已清空。');
+            } catch (err) {
+                if (showAlert) alert('清空草稿失败：' + err.message);
+            }
+        }
+        async function checkDraftBanner() {
+            try {
+                pendingDraft = await getSavedDraft();
+                if (pendingDraft) {
+                    const savedTime = new Date(pendingDraft.savedAt || Date.now()).toLocaleString();
+                    document.getElementById('draftBannerText').textContent = `草稿保存时间：${savedTime}`;
+                    document.getElementById('draftBanner').classList.add('show');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        async function restoreSavedDraft() {
+            if (!pendingDraft) return;
+            doorPhotos.forEach(revokePreview);
+            navPhotos.forEach(revokePreview);
+            appFiles.excelFile = restoreFileData(pendingDraft.excelFile);
+            appFiles.mapFile = restoreFileData(pendingDraft.mapFile);
+            appFiles.customerName = pendingDraft.customerName || '';
+            departments = Array.isArray(pendingDraft.departments) ? pendingDraft.departments : [];
+            doorPhotos = (pendingDraft.doorPhotos || []).map(hydrateDoorPhoto).filter(Boolean);
+            navPhotos = (pendingDraft.navPhotos || []).map(hydrateNavPhoto).filter(Boolean);
+            uiState = Object.assign(uiState, pendingDraft.uiState || {});
+            if (appFiles.mapFile) {
+                await loadMapFileIntoEditor(appFiles.mapFile, false);
+            } else {
+                resetMapEditorState(true);
+            }
+            applySerializedMapEditorState(pendingDraft.mapAnnotation || null);
+            normalizeAllSequences();
+            ensureUiDefaults();
+            renderAll();
+            document.getElementById('draftBanner').classList.remove('show');
+            uiState.lastSavedAt = pendingDraft.savedAt || Date.now();
+            updateDraftStatus();
+            pendingDraft = null;
+        }
+        function updateDraftStatus() {
+            const el = document.getElementById('draftStatusValue');
+            if (!uiState.lastSavedAt) {
+                el.textContent = '未保存';
+            } else {
+                el.textContent = new Date(uiState.lastSavedAt).toLocaleString();
+            }
+        }
+        function updateBaseInfo() {
+            document.getElementById('customerNameValue').textContent = appFiles.customerName || '未读取';
+            document.getElementById('deptCountValue').textContent = String(departments.length || 0);
+            document.getElementById('filenamePreviewValue').textContent = appFiles.customerName ? fileNamePreview() : '未生成';
+            document.getElementById('excelLabel').innerHTML = appFiles.excelFile
+                ? `已选择：${escapeHtml(appFiles.excelFile.name)}`
+                : '点击或拖拽上传 .xlsx / .xls 文件';
+            document.getElementById('mapLabel').innerHTML = appFiles.mapFile
+                ? `已选择：${escapeHtml(appFiles.mapFile.name)}`
+                : '点击上传 PNG / JPG 图片';
+        }
+        function getDeptOptions(includeBlank=true) {
+            const opts = [];
+            if (includeBlank) opts.push({ value: '', label: '未分配科室' });
+            departments.forEach(dept => opts.push({ value: dept, label: dept }));
+            return opts;
+        }
+        function renderDeptSelectOptions(selected='') {
+            return getDeptOptions(true).map(opt =>
+                `<option value="${escapeHtml(opt.value)}" ${opt.value === selected ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`
+            ).join('');
+        }
+        function ensureUiDefaults() {
+            const all = getAllDeptList(true);
+            if (!uiState.activeDept || !all.includes(uiState.activeDept)) {
+                uiState.activeDept = departments[0] || all[0] || '';
+            }
+            if (!uiState.navUploadDept || !(departments.includes(uiState.navUploadDept) || uiState.navUploadDept === '')) {
+                uiState.navUploadDept = departments[0] || '';
+            }
+            if (!uiState.doorUploadDept || !(departments.includes(uiState.doorUploadDept) || uiState.doorUploadDept === '')) {
+                uiState.doorUploadDept = departments[0] || '';
+            }
+            all.forEach(dept => {
+                const token = deptToken(dept);
+                if (typeof uiState.collapsed[token] === 'undefined') {
+                    uiState.collapsed[token] = dept !== uiState.activeDept;
+                }
+            });
+        }
+        function getAllDeptList(includeBlankGroup=false) {
+            const ordered = [];
+            departments.forEach(d => { if (!ordered.includes(d)) ordered.push(d); });
+            navPhotos.forEach(p => {
+                const d = (p.dept || '').trim();
+                if (d && !ordered.includes(d)) ordered.push(d);
+            });
+            doorPhotos.forEach(p => {
+                const d = (p.dept || '').trim();
+                if (d && !ordered.includes(d)) ordered.push(d);
+            });
+            const hasBlank = includeBlankGroup && navPhotos.some(p => !(p.dept || '').trim());
+            if (hasBlank) ordered.push('');
+            return ordered;
+        }
+        function getDeptPhotos(dept) {
+            return navPhotos
+                .filter(p => ((p.dept || '').trim() === (dept || '').trim()))
+                .sort((a, b) => Number(a.seq || 999999) - Number(b.seq || 999999) || Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        }
+        function normalizeDeptSequences(dept) {
+            const items = getDeptPhotos(dept);
+            items.forEach((item, idx) => { item.seq = idx + 1; });
+        }
+        function normalizeAllSequences() {
+            getAllDeptList(true).forEach(normalizeDeptSequences);
+        }
+        function setActiveDept(dept, scroll=false) {
+            uiState.activeDept = dept;
+            uiState.collapsed[deptToken(dept)] = false;
+            renderJumpList();
+            if (scroll) {
+                const el = document.getElementById(`group_${safeDomKey(dept)}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            queueSaveDraft();
+        }
+        function renderUploadSelectors() {
+            const navSel = document.getElementById('navUploadDept');
+            const doorSel = document.getElementById('doorUploadDept');
+            navSel.innerHTML = renderDeptSelectOptions(uiState.navUploadDept || '');
+            doorSel.innerHTML = renderDeptSelectOptions(uiState.doorUploadDept || '');
+            navSel.value = uiState.navUploadDept || '';
+            doorSel.value = uiState.doorUploadDept || '';
+        }
+        function renderDoorPhotos() {
+            const container = document.getElementById('doorPhotosContainer');
+            if (!doorPhotos.length) {
+                container.innerHTML = '<div class="helper-text">暂未上传门头照片。</div>';
+                return;
+            }
+            container.innerHTML = doorPhotos.map(photo => `
+                <div class="door-card">
+                    <img src="${photo.previewUrl}" alt="门头图">
+                    <div class="body">
+                        <div class="field">
+                            <label>所属科室</label>
+                            <select onchange="updateDoorPhotoDept('${photo.id}', this.value)">${renderDeptSelectOptions(photo.dept || '')}</select>
+                        </div>
+                        <div class="sub-toolbar">
+                            <button type="button" class="mini-btn danger" onclick="deleteDoorPhoto('${photo.id}')">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function updateDoorPhotoDept(id, dept) {
+            const photo = doorPhotos.find(item => item.id === id);
+            if (!photo) return;
+            photo.dept = dept || '';
+            renderDoorPhotos();
+            queueSaveDraft();
+        }
+        function deleteDoorPhoto(id) {
+            const idx = doorPhotos.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            revokePreview(doorPhotos[idx]);
+            doorPhotos.splice(idx, 1);
+            renderDoorPhotos();
+            queueSaveDraft();
+        }
+        function clearDoorPhotos() {
+            doorPhotos.forEach(revokePreview);
+            doorPhotos = [];
+            renderDoorPhotos();
+            queueSaveDraft();
+        }
+        function getDeptStats(dept) {
+            const photos = getDeptPhotos(dept);
+            const missingText = photos.filter(p => !(p.text || '').trim()).length;
+            const selectedCount = photos.filter(p => p.selected).length;
+            return {
+                count: photos.length,
+                navPages: Math.ceil(photos.length / MAX_NAV_PER_PAGE),
+                missingText,
+                selectedCount,
+                isComplete: photos.length > 0 && missingText === 0,
+            };
+        }
+        function estimatePagePlan() {
+            const plan = [];
+            let page = 2; // 封面为1
+            departments.forEach(dept => {
+                const count = getDeptPhotos(dept).length;
+                const navPages = Math.ceil(count / MAX_NAV_PER_PAGE);
+                const cardPage = page;
+                const navStart = navPages > 0 ? page + 1 : null;
+                const navEnd = navPages > 0 ? page + navPages : null;
+                plan.push({ dept, cardPage, navStart, navEnd, count });
+                page += 1 + navPages;
+            });
+            return plan;
+        }
+        function buildPrecheckReport() {
+            normalizeAllSequences();
+            const errors = [];
+            const warnings = [];
+            if (!appFiles.excelFile) {
+                errors.push('尚未导入 Excel 文件。');
+            }
+            const unassigned = navPhotos.filter(p => !(p.dept || '').trim()).length;
+            if (unassigned) errors.push(`有 ${unassigned} 张实景图未分配科室。`);
+            const invalidDeptCount = navPhotos.filter(p => (p.dept || '').trim() && !departments.includes((p.dept || '').trim())).length;
+            if (invalidDeptCount) errors.push(`有 ${invalidDeptCount} 张实景图的科室不在 Excel 科室列表中，PDF 不会正确输出。`);
+            const overLimit = getAllDeptList(true).filter(dept => getDeptPhotos(dept).length > MAX_NAV_PER_DEPT);
+            if (overLimit.length) errors.push(`以下科室超过 ${MAX_NAV_PER_DEPT} 张：${overLimit.join('、')}`);
+            const missingText = navPhotos.filter(p => !(p.text || '').trim()).length;
+            if (missingText) warnings.push(`有 ${missingText} 张实景图未填写说明文字。`);
+            const noNavDept = departments.filter(dept => getDeptPhotos(dept).length === 0);
+            if (noNavDept.length) warnings.push(`有 ${noNavDept.length} 个科室未上传实景图（若不需要可忽略）。`);
+            const noDoorDept = doorPhotos.filter(p => !(p.dept || '').trim()).length;
+            if (noDoorDept) warnings.push(`有 ${noDoorDept} 张门头图未分配科室。`);
+            return { errors, warnings };
+        }
+        function renderPrecheckPanel() {
+            const panel = document.getElementById('precheckPanel');
+            const report = buildPrecheckReport();
+            let html = '<div class="section-title" style="margin-bottom:10px;font-size:18px"><span>生成前预检</span></div>';
+            if (!report.errors.length && !report.warnings.length) {
+                html += '<div class="status-good">当前检查通过，可以直接生成。</div>';
+            } else {
+                html += '<div class="status-panel">';
+                if (report.errors.length) {
+                    html += '<div><div style="font-weight:700;color:#d9534f;margin-bottom:6px">需先处理的问题</div><ul class="status-list">'
+                        + report.errors.map(item => `<li>${escapeHtml(item)}</li>`).join('') + '</ul></div>';
+                }
+                if (report.warnings.length) {
+                    html += '<div><div style="font-weight:700;color:#b26a00;margin-bottom:6px">提醒（可继续生成）</div><ul class="status-list">'
+                        + report.warnings.map(item => `<li>${escapeHtml(item)}</li>`).join('') + '</ul></div>';
+                }
+                html += '</div>';
+            }
+            panel.innerHTML = html;
+            return report;
+        }
+        function renderPreviewSection() {
+            const container = document.getElementById('previewSection');
+            if (uiState.previewVisible === false) {
+                container.innerHTML = '';
+                return;
+            }
+            const plan = estimatePagePlan();
+            const validPlan = plan.filter(item => item.count > 0 || departments.includes(item.dept));
+            const cards = validPlan.map(item => {
+                const photos = getDeptPhotos(item.dept);
+                const pageText = item.count > 0 && item.navStart
+                    ? `卡片页 ${item.cardPage}｜导航页 ${item.navStart}${item.navEnd > item.navStart ? ' - ' + item.navEnd : ''}`
+                    : `卡片页 ${item.cardPage}｜暂无导航页`;
+                return `
+                    <div class="preview-item">
+                        <div class="body">
+                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+                                <div style="font-weight:700;color:#1e50a0">${escapeHtml(item.dept)}</div>
+                                <div class="tag">${item.count} 张</div>
+                            </div>
+                            <div class="small muted" style="margin:8px 0 10px">${pageText}</div>
+                            <div class="preview-thumbs">
+                                ${photos.length ? photos.map(photo => `
+                                    <div class="preview-thumb">
+                                        <img src="${photo.previewUrl}" alt="预览">
+                                        <span class="num">${photo.seq}</span>
+                                    </div>
+                                `).join('') : '<div class="helper-text">未上传实景图</div>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.innerHTML = `
+                <div class="section-title" style="margin-bottom:0;font-size:18px"><span>PDF 顺序预览</span></div>
+                <div class="preview-grid">${cards || '<div class="helper-text">暂无可预览内容。</div>'}</div>
+            `;
+        }
+        function renderNavStats() {
+            const total = navPhotos.length;
+            const selected = navPhotos.filter(p => p.selected).length;
+            const completeDeptCount = departments.filter(d => getDeptStats(d).isComplete).length;
+            const missingText = navPhotos.filter(p => !(p.text || '').trim()).length;
+            document.getElementById('navStatsGrid').innerHTML = [
+                ['实景图总数', total],
+                ['已完成科室', `${completeDeptCount}/${departments.length || 0}`],
+                ['未填说明', missingText],
+                ['当前选中', selected],
+            ].map(([label, value]) => `
+                <div class="info-box">
+                    <div class="label">${label}</div>
+                    <div class="value">${value}</div>
+                </div>
+            `).join('');
+        }
+        function renderJumpList() {
+            const jumpList = document.getElementById('jumpList');
+            const items = getAllDeptList(true);
+            jumpList.innerHTML = items.length ? items.map(dept => {
+                const stats = getDeptStats(dept);
+                const active = dept === uiState.activeDept ? 'active' : '';
+                return `<button type="button" class="jump-btn ${active}" onclick="jumpToDept('${deptToken(dept)}')">${escapeHtml(getDeptLabel(dept))} (${stats.count})</button>`;
+            }).join('') : '<span class="small muted">导入 Excel 后会显示科室快捷入口。</span>';
+        }
+        function renderNavWorkspace() {
+            const workspace = document.getElementById('navWorkspace');
+            const deptList = getAllDeptList(true);
+            if (!deptList.length) {
+                workspace.innerHTML = '<div class="helper-text">导入 Excel 后，实景图会按科室分组显示在这里。</div>';
+                return;
+            }
+            workspace.innerHTML = deptList.map(dept => renderNavGroup(dept)).join('');
+        }
+        function renderNavGroup(dept) {
+            const token = deptToken(dept);
+            const safeKey = safeDomKey(dept);
+            const stats = getDeptStats(dept);
+            const collapsed = !!uiState.collapsed[token];
+            const photos = getDeptPhotos(dept);
+            return `
+                <div class="nav-group" id="group_${safeKey}">
+                    <div class="nav-group-header" onclick="toggleDeptGroup('${token}')">
+                        <div class="nav-group-header-left">
+                            <div class="nav-group-title">${escapeHtml(getDeptLabel(dept))}</div>
+                            <span class="tag">${stats.count}/${MAX_NAV_PER_DEPT} 张</span>
+                            <span class="tag">${stats.navPages} 页导航</span>
+                            <span class="tag ${stats.missingText ? 'warn' : 'ok'}">${stats.missingText ? '未填说明 ' + stats.missingText : '说明已补齐'}</span>
+                            <span class="tag">已选 ${stats.selectedCount}</span>
+                        </div>
+                        <div class="small muted">${collapsed ? '展开 ▼' : '收起 ▲'}</div>
+                    </div>
+                    <div class="nav-group-body ${collapsed ? 'hidden' : ''}">
+                        <div class="toolbar">
+                            <button type="button" class="mini-btn" onclick="selectAllDept('${token}', true)">全选</button>
+                            <button type="button" class="mini-btn" onclick="selectAllDept('${token}', false)">清空选择</button>
+                            <button type="button" class="mini-btn" onclick="renumberDept('${token}')">一键重排顺序</button>
+                            <button type="button" class="mini-btn" onclick="cascadeArrow('${token}')">后一张继承上一张箭头</button>
+                            <button type="button" class="mini-btn" onclick="cascadeText('${token}')">空说明继承上一张</button>
+                            <select id="batchArrow_${safeKey}" ><option value="">批量箭头</option>${renderNavArrowOptions('straight')}</select>
+                            <button type="button" class="mini-btn" onclick="applyBatchArrow('${token}')">应用到选中</button>
+                            <button type="button" class="mini-btn danger" onclick="deleteSelectedInDept('${token}')">删除选中</button>
+                        </div>
+                        <div class="nav-cards">
+                            ${photos.length ? photos.map((photo, idx) => renderNavPhotoCard(photo, idx, dept)).join('') : '<div class="helper-text">该科室还没有实景图。</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        function renderNavPhotoCard(photo, idx, dept) {
+            const deptCount = getDeptPhotos(dept).length;
+            return `
+                <div class="nav-photo-card" data-id="${photo.id}" ondragover="onNavDragOver(event, '${photo.id}', '${deptToken(dept)}')" ondragleave="onNavDragLeave(event)" ondrop="onNavDrop(event, '${photo.id}', '${deptToken(dept)}')">
+                    <div class="drag-handle" draggable="true" ondragstart="onNavDragStart(event, '${photo.id}', '${deptToken(dept)}')" ondragend="onNavDragEnd()" title="拖拽排序">☰</div>
+                    <div class="nav-preview-wrap">
+                        <img src="${photo.previewUrl}" alt="实景图">
+                        <span class="seq-chip">顺序 ${photo.seq}</span>
+                    </div>
+                    <div class="nav-controls">
+                        <div class="field-row">
+                            <div class="field-inline"><input type="checkbox" ${photo.selected ? 'checked' : ''} onchange="toggleNavSelected('${photo.id}', this.checked)"><label>选中</label></div>
+                            <div class="field">
+                                <label>顺序号</label>
+                                <input type="number" min="1" max="${deptCount}" value="${photo.seq}" onchange="changeNavSeq('${photo.id}', this.value)">
+                            </div>
+                            <div class="field">
+                                <label>所属科室</label>
+                                <select onchange="updateNavPhoto('${photo.id}', 'dept', this.value)">${renderDeptSelectOptions(photo.dept || '')}</select>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>箭头方向</label>
+                                <select onchange="updateNavPhoto('${photo.id}', 'arrow', this.value)">${renderNavArrowOptions(photo.arrow || 'straight')}</select>
+                            </div>
+                            <div class="field">
+                                <label>箭头文字</label>
+                                <input type="text" placeholder="如：20M / 5M" value="${escapeHtml(photo.overlay || '')}" onchange="updateNavPhoto('${photo.id}', 'overlay', this.value)">
+                            </div>
+                            <div class="field">
+                                <label>备注信息</label>
+                                <input type="text" placeholder="如：出站后向前步行20米" value="${escapeHtml(photo.text || '')}" onchange="updateNavPhoto('${photo.id}', 'text', this.value)">
+                            </div>
+                        </div>
+                        <div class="mini-actions">
+                            <button type="button" class="mini-btn" onclick="copyPrevArrow('${photo.id}')">复制上一张箭头</button>
+                            <button type="button" class="mini-btn" onclick="copyPrevText('${photo.id}')">复制上一张说明</button>
+                            <button type="button" class="mini-btn danger" onclick="deleteNavPhoto('${photo.id}')">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetMapEditorState(preserveImage=false) {
+            const imageRef = preserveImage ? mapEditor.baseImage : null;
+            const imageUrl = preserveImage ? mapEditor.baseImageUrl : '';
+            const naturalWidth = preserveImage ? mapEditor.naturalWidth : 0;
+            const naturalHeight = preserveImage ? mapEditor.naturalHeight : 0;
+            const fitScale = preserveImage ? mapEditor.fitScale : 1;
+            mapEditor = createInitialMapEditorState();
+            if (preserveImage) {
+                mapEditor.baseImage = imageRef;
+                mapEditor.baseImageUrl = imageUrl;
+                mapEditor.naturalWidth = naturalWidth;
+                mapEditor.naturalHeight = naturalHeight;
+                mapEditor.fitScale = fitScale;
+            }
+            ensureMapAnnotationLayers();
+        }
+        function serializeMapEditorState() {
+            return {
+                activeLayer: mapEditor.activeLayer || MAP_GLOBAL_LAYER,
+                tool: mapEditor.tool || 'select',
+                markerType: mapEditor.markerType || 'start',
+                routeType: mapEditor.routeType || 'car',
+                textDraft: mapEditor.textDraft || '',
+                zoomPercent: mapEditor.zoomPercent || 100,
+                annotationsByLayer: deepClone(mapEditor.annotationsByLayer || { [MAP_GLOBAL_LAYER]: [] }),
+            };
+        }
+        function applySerializedMapEditorState(raw) {
+            ensureMapAnnotationLayers();
+            if (!raw || typeof raw !== 'object') {
+                renderMapEditor();
+                return;
+            }
+            mapEditor.activeLayer = raw.activeLayer || MAP_GLOBAL_LAYER;
+            mapEditor.tool = raw.tool || 'select';
+            mapEditor.markerType = raw.markerType || 'start';
+            mapEditor.routeType = raw.routeType || 'car';
+            mapEditor.textDraft = raw.textDraft || '';
+            mapEditor.zoomPercent = Number(raw.zoomPercent || 100);
+            mapEditor.annotationsByLayer = deepClone(raw.annotationsByLayer || { [MAP_GLOBAL_LAYER]: [] });
+            mapEditor.selectedId = '';
+            mapEditor.currentRoute = [];
+            mapEditor.dragInfo = null;
+            mapEditor.pointerMap = null;
+            ensureMapAnnotationLayers();
+            renderMapEditor();
+        }
+        function ensureMapAnnotationLayers() {
+            if (!mapEditor.annotationsByLayer) mapEditor.annotationsByLayer = {};
+            if (!mapEditor.historyByLayer) mapEditor.historyByLayer = {};
+            if (!mapEditor.futureByLayer) mapEditor.futureByLayer = {};
+            const layerKeys = [MAP_GLOBAL_LAYER, ...departments];
+            layerKeys.forEach(key => {
+                if (!Array.isArray(mapEditor.annotationsByLayer[key])) mapEditor.annotationsByLayer[key] = [];
+                if (!Array.isArray(mapEditor.historyByLayer[key])) mapEditor.historyByLayer[key] = [];
+                if (!Array.isArray(mapEditor.futureByLayer[key])) mapEditor.futureByLayer[key] = [];
+            });
+            if (!layerKeys.includes(mapEditor.activeLayer)) {
+                mapEditor.activeLayer = MAP_GLOBAL_LAYER;
+            }
+        }
+        function getMapLayerLabel(key) {
+            return key === MAP_GLOBAL_LAYER ? '通用图层（所有科室）' : getDeptLabel(key);
+        }
+        function getMapLayerKeys() {
+            return [MAP_GLOBAL_LAYER, ...departments];
+        }
+        function getMapCurrentLayerObjects() {
+            ensureMapAnnotationLayers();
+            return mapEditor.annotationsByLayer[mapEditor.activeLayer] || [];
+        }
+        function mapHasAnyAnnotations() {
+            ensureMapAnnotationLayers();
+            return Object.values(mapEditor.annotationsByLayer).some(list => Array.isArray(list) && list.length > 0);
+        }
+        function pushMapHistory(layerKey) {
+            ensureMapAnnotationLayers();
+            mapEditor.historyByLayer[layerKey].push(deepClone(mapEditor.annotationsByLayer[layerKey] || []));
+            if (mapEditor.historyByLayer[layerKey].length > 40) mapEditor.historyByLayer[layerKey].shift();
+            mapEditor.futureByLayer[layerKey] = [];
+        }
+        async function loadMapImageFromFile(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => resolve({ img, url });
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('平面图加载失败'));
+                };
+                img.src = url;
+            });
+        }
+        async function loadMapFileIntoEditor(file, keepAnnotations=false) {
+            if (!file) {
+                resetMapEditorState(false);
+                renderMapEditor();
+                return;
+            }
+            const { img, url } = await loadMapImageFromFile(file);
+            if (mapEditor.baseImageUrl && mapEditor.baseImageUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(mapEditor.baseImageUrl);
+            }
+            const prevSerialized = keepAnnotations ? serializeMapEditorState() : null;
+            mapEditor = createInitialMapEditorState();
+            mapEditor.baseImage = img;
+            mapEditor.baseImageUrl = url;
+            mapEditor.naturalWidth = img.naturalWidth || img.width;
+            mapEditor.naturalHeight = img.naturalHeight || img.height;
+            mapEditor.fitScale = Math.min(1, 980 / Math.max(1, mapEditor.naturalWidth));
+            mapEditor.zoomPercent = 100;
+            ensureMapAnnotationLayers();
+            if (prevSerialized) applySerializedMapEditorState(prevSerialized);
+            else renderMapEditor();
+        }
+        function getMapDisplayScale() {
+            return (mapEditor.fitScale || 1) * ((mapEditor.zoomPercent || 100) / 100);
+        }
+        function getMapCanvasCursor(point=null) {
+            if (!appFiles.mapFile || !mapEditor.baseImage) return 'default';
+            if (mapEditor.dragInfo) return 'grabbing';
+            if (mapEditor.tool === 'route') return 'crosshair';
+            if (mapEditor.tool === 'text') return 'text';
+            if (mapEditor.tool === 'marker') return 'copy';
+            if (mapEditor.tool === 'select') {
+                if (point && findMapObjectAt(point)) return 'move';
+                return 'default';
+            }
+            return 'default';
+        }
+        function updateMapCanvasCursor(point=null) {
+            const canvas = document.getElementById('mapEditorCanvas');
+            if (!canvas) return;
+            canvas.style.cursor = getMapCanvasCursor(point);
+        }
+        
+function drawMapMarker(ctx, obj, scale, opacity=1) {
+    const x = obj.x * scale;
+    const y = obj.y * scale;
+    const size = (obj.size || 38) * MAP_MARKER_SCALE_FACTOR * scale;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.lineWidth = Math.max(1.5, 1.6 * scale);
+    ctx.strokeStyle = '#ffffff';
+    ctx.fillStyle = obj.color || '#1e50a0';
+    if (obj.markerType === 'start') {
+        ctx.beginPath();
+        ctx.arc(x, y, size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `${Math.max(9, 11 * scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('起', x, y + 1);
+    } else if (obj.markerType === 'end') {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size * 0.5);
+        ctx.lineTo(x + size * 0.42, y + size * 0.4);
+        ctx.lineTo(x - size * 0.42, y + size * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `${Math.max(9, 11 * scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('终', x, y + size * 0.05);
+    } else if (obj.markerType === 'parking') {
+        ctx.beginPath();
+        ctx.roundRect(x - size * 0.48, y - size * 0.48, size * 0.96, size * 0.96, size * 0.2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(9, 13 * scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P', x, y + 1);
+    } else if (obj.markerType === 'elevator') {
+        ctx.beginPath();
+        ctx.roundRect(x - size * 0.45, y - size * 0.45, size * 0.9, size * 0.9, size * 0.16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `${Math.max(9, 10.5 * scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('电', x, y + 1);
+    } else if (obj.markerType === 'stairs') {
+        ctx.beginPath();
+        ctx.rect(x - size * 0.42, y - size * 0.42, size * 0.84, size * 0.84);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.4, 1.8 * scale);
+        for (let i = 0; i < 3; i++) {
+            const stepY = y - size * 0.2 + i * size * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.22 + i * size * 0.1, stepY + size * 0.08);
+            ctx.lineTo(x - size * 0.22 + i * size * 0.1, stepY);
+            ctx.lineTo(x + size * 0.22, stepY);
+            ctx.stroke();
+        }
+    } else {
+        ctx.beginPath();
+        ctx.arc(x, y, size * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+        function drawArrowHead(ctx, fromX, fromY, toX, toY, size) {
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - size * Math.cos(angle - Math.PI / 6), toY - size * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - size * Math.cos(angle + Math.PI / 6), toY - size * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+
+function drawMapPolyline(ctx, obj, scale, opacity=1) {
+    const points = obj.points || [];
+    if (points.length < 2) return;
+    const routeType = obj.routeType || 'car';
+    const style = getMapRouteStyle(routeType);
+    const lineColor = obj.color || style.color;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.strokeStyle = lineColor;
+    ctx.fillStyle = lineColor;
+    ctx.lineWidth = Math.max(2, (obj.width || style.width) * scale);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (routeType === 'walk') {
+        const dash = style.dash || [16, 10];
+        ctx.setLineDash(dash.map(n => Math.max(4, n * scale)));
+    }
+    ctx.beginPath();
+    points.forEach((pt, idx) => {
+        const x = pt.x * scale;
+        const y = pt.y * scale;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const last = points[points.length - 1];
+    const prev = points[points.length - 2];
+    drawArrowHead(ctx, prev.x * scale, prev.y * scale, last.x * scale, last.y * scale, Math.max(9, 12 * scale));
+    ctx.restore();
+}
+
+        
+function drawMapText(ctx, obj, scale, opacity=1) {
+    const x = obj.x * scale;
+    const y = obj.y * scale;
+    const fontSize = Math.max(10, (obj.size || 28) * MAP_TEXT_SCALE_FACTOR * scale);
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    const text = obj.text || '';
+    const metrics = ctx.measureText(text);
+    const padX = Math.max(5, 6 * scale);
+    const padY = Math.max(4, 5 * scale);
+    const boxW = metrics.width + padX * 2;
+    const boxH = fontSize + padY * 2;
+    const boxX = x - boxW / 2;
+    const boxY = y - boxH / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.75)';
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, Math.max(4, 5 * scale));
+    ctx.fill();
+    ctx.fillStyle = obj.color || '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 1);
+    ctx.restore();
+}
+        function renderMapObjects(ctx, objects, scale, opacity=1) {
+            (objects || []).forEach(obj => {
+                if (obj.type === 'marker') drawMapMarker(ctx, obj, scale, opacity);
+                else if (obj.type === 'text') drawMapText(ctx, obj, scale, opacity);
+                else if (obj.type === 'polyline') drawMapPolyline(ctx, obj, scale, opacity);
+            });
+        }
+
+function collectLegendItems(objects) {
+    const seen = new Set();
+    const items = [];
+    (objects || []).forEach(obj => {
+        if (obj.type === 'polyline') {
+            const style = getMapRouteStyle(obj.routeType || 'car');
+            const key = `route:${obj.routeType || 'car'}`;
+            if (!seen.has(key)) {
+                seen.add(key);
+                items.push({ kind: 'route', key, label: style.label, style });
+            }
+        } else if (obj.type === 'marker') {
+            const markerMap = {
+                start: '起点', end: '终点', point: '点位', parking: '汽车停靠点（P）', elevator: '电梯', stairs: '楼梯'
+            };
+            const markerType = obj.markerType || 'point';
+            const key = `marker:${markerType}`;
+            if (!seen.has(key)) {
+                seen.add(key);
+                items.push({ kind: 'marker', key, label: markerMap[markerType] || '点位', markerType, color: obj.color || '#1e50a0' });
+            }
+        } else if (obj.type === 'text') {
+            const key = 'text';
+            if (!seen.has(key)) {
+                seen.add(key);
+                items.push({ kind: 'text', key, label: '文字说明' });
+            }
+        }
+    });
+    return items;
+}
+
+function drawMapLegend(ctx, objects, scale=1) {
+    const items = collectLegendItems(objects);
+    if (!items.length) return;
+    const legendScale = Math.max(0.32, scale * MAP_LEGEND_SCALE_FACTOR);
+    const titleSize = Math.max(10, 16 * legendScale);
+    const fontSize = Math.max(9, 14 * legendScale);
+    const lineH = Math.max(16, 34 * legendScale);
+    const boxW = Math.max(120 * legendScale, 290 * legendScale);
+    const boxH = 18 * legendScale + lineH * items.length + 14 * legendScale;
+    const margin = 12 * legendScale;
+    const x = ctx.canvas.width - boxW - margin;
+    const y = ctx.canvas.height - boxH - margin;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
+    ctx.strokeStyle = 'rgba(30,80,160,0.22)';
+    ctx.lineWidth = Math.max(1, 1.1 * legendScale);
+    ctx.beginPath();
+    ctx.roundRect(x, y, boxW, boxH, 8 * legendScale);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1e50a0';
+    ctx.font = `bold ${titleSize}px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('图例说明', x + 8 * legendScale, y + 6 * legendScale);
+    items.forEach((item, idx) => {
+        const cy = y + 24 * legendScale + idx * lineH + lineH / 2;
+        const sx = x + 12 * legendScale;
+        if (item.kind === 'route') {
+            ctx.save();
+            ctx.strokeStyle = item.style.color;
+            ctx.lineWidth = Math.max(1.2, item.style.width * 0.42 * legendScale);
+            ctx.lineCap = 'round';
+            if (item.key === 'route:walk') ctx.setLineDash((item.style.dash || [16,10]).map(n => Math.max(2, n * 0.42 * legendScale)));
+            ctx.beginPath();
+            ctx.moveTo(sx, cy);
+            ctx.lineTo(sx + 28 * legendScale, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawArrowHead(ctx, sx + 18 * legendScale, cy, sx + 28 * legendScale, cy, Math.max(3.5, 5 * legendScale));
+            ctx.restore();
+        } else if (item.kind === 'marker') {
+            drawMapMarker(ctx, { type:'marker', x:(sx + 14 * legendScale)/legendScale, y:cy/legendScale, markerType:item.markerType, size:22, color:item.color || '#1e50a0' }, legendScale, 1);
+        } else if (item.kind === 'text') {
+            drawMapText(ctx, { type:'text', x:(sx + 14 * legendScale)/legendScale, y:cy/legendScale, text:'文字', size:12, color:'#ffffff' }, legendScale, 1);
+        }
+        ctx.fillStyle = '#23364d';
+        ctx.font = `${fontSize}px sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, x + 42 * legendScale, cy + 1);
+    });
+    ctx.restore();
+}
+
+        function highlightSelectedMapObject(ctx, obj, scale) {
+            if (!obj) return;
+            ctx.save();
+            ctx.strokeStyle = '#ff9800';
+            ctx.lineWidth = Math.max(2, 3 * scale);
+            ctx.setLineDash([10, 8]);
+            if (obj.type === 'marker' || obj.type === 'text') {
+                const x = obj.x * scale;
+                const y = obj.y * scale;
+                const size = (obj.size || 40) * (obj.type === 'text' ? MAP_TEXT_SCALE_FACTOR : MAP_MARKER_SCALE_FACTOR) * scale;
+                ctx.beginPath();
+                ctx.roundRect(x - size * 0.7, y - size * 0.7, size * 1.4, size * 1.4, 10 * scale);
+                ctx.stroke();
+            } else if (obj.type === 'polyline' && (obj.points || []).length) {
+                const xs = obj.points.map(p => p.x * scale);
+                const ys = obj.points.map(p => p.y * scale);
+                const left = Math.min(...xs) - 20 * scale;
+                const top = Math.min(...ys) - 20 * scale;
+                const width = Math.max(...xs) - Math.min(...xs) + 40 * scale;
+                const height = Math.max(...ys) - Math.min(...ys) + 40 * scale;
+                ctx.beginPath();
+                ctx.roundRect(left, top, width, height, 12 * scale);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+        function renderMapEditor() {
+            ensureMapAnnotationLayers();
+            const layerSelect = document.getElementById('mapLayerSelect');
+            if (layerSelect) {
+                layerSelect.innerHTML = getMapLayerKeys().map(key => `<option value="${escapeHtml(key)}" ${key === mapEditor.activeLayer ? 'selected' : ''}>${escapeHtml(getMapLayerLabel(key))}</option>`).join('');
+                layerSelect.value = mapEditor.activeLayer;
+            }
+            const markerSel = document.getElementById('mapMarkerType');
+            if (markerSel) markerSel.value = mapEditor.markerType || 'start';
+            const routeSel = document.getElementById('mapRouteType');
+            if (routeSel) routeSel.value = mapEditor.routeType || 'car';
+            const textInput = document.getElementById('mapTextInput');
+            if (textInput) textInput.value = mapEditor.textDraft || '';
+            ['select','route','text','marker'].forEach(tool => {
+                const btn = document.getElementById(`mapTool${tool.charAt(0).toUpperCase()}${tool.slice(1)}Btn`);
+                if (btn) btn.classList.toggle('active', mapEditor.tool === tool);
+            });
+            const summary = document.getElementById('mapLayerSummary');
+            if (summary) {
+                summary.innerHTML = getMapLayerKeys().map(key => {
+                    const count = (mapEditor.annotationsByLayer[key] || []).length;
+                    return `<div class="map-layer-item ${key === mapEditor.activeLayer ? 'active' : ''}"><span>${escapeHtml(getMapLayerLabel(key))}</span><span class="tag ${count ? 'ok' : ''}">${count} 项</span></div>`;
+                }).join('');
+            }
+            const statusEl = document.getElementById('mapEditorStatus');
+            if (statusEl) {
+                if (!appFiles.mapFile || !mapEditor.baseImage) statusEl.textContent = '尚未加载平面图';
+                else statusEl.textContent = `当前图层：${getMapLayerLabel(mapEditor.activeLayer)}｜工具：${({'select':'选择','route':'画路线','text':'加文字','marker':'放点位'})[mapEditor.tool] || mapEditor.tool}｜路线：${getMapRouteStyle(mapEditor.routeType || 'car').label}｜缩放：${mapEditor.zoomPercent}%`;
+            }
+            const hintEl = document.getElementById('mapEditorHint');
+            if (hintEl) {
+                hintEl.textContent = mapEditor.tool === 'route'
+                    ? `路线模式：当前为${getMapRouteStyle(mapEditor.routeType || 'car').label}，单击继续落点，当前已记录 ${mapEditor.currentRoute.length} 个点；双击或点击“完成路线”结束。`
+                    : '提示：选择模式下可拖动文字、点位和路线；文字模式会读取上方输入框，新增文字后会自动切换为选择模式；通用图层会自动叠加到所有科室图层上。';
+            }
+            const empty = document.getElementById('mapEditorEmpty');
+            const canvas = document.getElementById('mapEditorCanvas');
+            if (!canvas || !empty) return;
+            if (!appFiles.mapFile || !mapEditor.baseImage) {
+                empty.classList.remove('hidden');
+                canvas.classList.add('hidden');
+                updateMapCanvasCursor(null);
+                return;
+            }
+            empty.classList.add('hidden');
+            canvas.classList.remove('hidden');
+            const scale = getMapDisplayScale();
+            canvas.width = Math.max(1, Math.round(mapEditor.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(mapEditor.naturalHeight * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(mapEditor.baseImage, 0, 0, canvas.width, canvas.height);
+            if (mapEditor.activeLayer !== MAP_GLOBAL_LAYER) {
+                renderMapObjects(ctx, mapEditor.annotationsByLayer[MAP_GLOBAL_LAYER] || [], scale, 0.55);
+            }
+            renderMapObjects(ctx, getMapCurrentLayerObjects(), scale, 1);
+            const legendObjects = [];
+            if (mapEditor.activeLayer !== MAP_GLOBAL_LAYER) legendObjects.push(...(mapEditor.annotationsByLayer[MAP_GLOBAL_LAYER] || []));
+            legendObjects.push(...getMapCurrentLayerObjects());
+            if (mapEditor.currentRoute.length) {
+                const previewStyle = getMapRouteStyle(mapEditor.routeType || 'car');
+                const preview = { type:'polyline', points: [...mapEditor.currentRoute, ...(mapEditor.pointerMap ? [mapEditor.pointerMap] : [])], routeType: mapEditor.routeType || 'car', color: previewStyle.color, width: previewStyle.width };
+                drawMapPolyline(ctx, preview, scale, 0.8);
+                legendObjects.push(preview);
+            }
+            drawMapLegend(ctx, legendObjects, scale);
+            const selected = getMapCurrentLayerObjects().find(item => item.id === mapEditor.selectedId);
+            highlightSelectedMapObject(ctx, selected, scale);
+        }
+        function getMapPointFromEvent(event) {
+            const canvas = document.getElementById('mapEditorCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const scale = getMapDisplayScale();
+            return {
+                x: Math.max(0, Math.min(mapEditor.naturalWidth, (event.clientX - rect.left) / scale)),
+                y: Math.max(0, Math.min(mapEditor.naturalHeight, (event.clientY - rect.top) / scale)),
+            };
+        }
+        function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            if (!dx && !dy) return Math.hypot(px - x1, py - y1);
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+            const projX = x1 + t * dx;
+            const projY = y1 + t * dy;
+            return Math.hypot(px - projX, py - projY);
+        }
+        function findMapObjectAt(point) {
+            const objects = getMapCurrentLayerObjects();
+            const canvas = document.getElementById('mapEditorCanvas');
+            const scale = getMapDisplayScale();
+            const ctx = canvas.getContext('2d');
+            for (let i = objects.length - 1; i >= 0; i--) {
+                const obj = objects[i];
+                if (obj.type === 'marker') {
+                    const radius = (obj.size || 40) * MAP_MARKER_SCALE_FACTOR * 0.55;
+                    if (Math.hypot(point.x - obj.x, point.y - obj.y) <= radius) return obj;
+                } else if (obj.type === 'text') {
+                    ctx.font = `bold ${(obj.size || 28) * MAP_TEXT_SCALE_FACTOR}px sans-serif`;
+                    const width = ctx.measureText(obj.text || '').width + 12;
+                    const height = (obj.size || 28) * MAP_TEXT_SCALE_FACTOR + 10;
+                    if (point.x >= obj.x - width / 2 && point.x <= obj.x + width / 2 && point.y >= obj.y - height / 2 && point.y <= obj.y + height / 2) return obj;
+                } else if (obj.type === 'polyline') {
+                    const pts = obj.points || [];
+                    for (let j = 1; j < pts.length; j++) {
+                        const dist = pointToSegmentDistance(point.x, point.y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y);
+                        if (dist <= Math.max(12, (obj.width || 10) * 1.4)) return obj;
+                    }
+                }
+            }
+            return null;
+        }
+        function addMapObject(obj) {
+            pushMapHistory(mapEditor.activeLayer);
+            getMapCurrentLayerObjects().push(obj);
+            mapEditor.selectedId = obj.id;
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function setMapTool(tool) {
+            mapEditor.tool = tool;
+            if (tool !== 'route') {
+                mapEditor.currentRoute = [];
+                mapEditor.pointerMap = null;
+            }
+            renderMapEditor();
+        }
+        function setMapZoom(percent) {
+            mapEditor.zoomPercent = percent;
+            renderMapEditor();
+        }
+        function changeMapRouteType(value) {
+            mapEditor.routeType = value || 'car';
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function finishCurrentRoute() {
+            if (mapEditor.currentRoute.length >= 2) {
+                const style = getMapRouteStyle(mapEditor.routeType || 'car');
+                addMapObject({ id: createId('route'), type:'polyline', points: deepClone(mapEditor.currentRoute), routeType: mapEditor.routeType || 'car', color: style.color, width: style.width });
+            }
+            mapEditor.currentRoute = [];
+            mapEditor.pointerMap = null;
+            renderMapEditor();
+        }
+        function cancelCurrentRoute() {
+            mapEditor.currentRoute = [];
+            mapEditor.pointerMap = null;
+            renderMapEditor();
+        }
+        function undoMapAction() {
+            const layer = mapEditor.activeLayer;
+            const history = mapEditor.historyByLayer[layer] || [];
+            if (!history.length) return;
+            mapEditor.futureByLayer[layer].push(deepClone(mapEditor.annotationsByLayer[layer] || []));
+            mapEditor.annotationsByLayer[layer] = history.pop();
+            mapEditor.selectedId = '';
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function redoMapAction() {
+            const layer = mapEditor.activeLayer;
+            const future = mapEditor.futureByLayer[layer] || [];
+            if (!future.length) return;
+            mapEditor.historyByLayer[layer].push(deepClone(mapEditor.annotationsByLayer[layer] || []));
+            mapEditor.annotationsByLayer[layer] = future.pop();
+            mapEditor.selectedId = '';
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function deleteSelectedMapObject() {
+            if (!mapEditor.selectedId) return;
+            const list = getMapCurrentLayerObjects();
+            const idx = list.findIndex(item => item.id === mapEditor.selectedId);
+            if (idx === -1) return;
+            pushMapHistory(mapEditor.activeLayer);
+            list.splice(idx, 1);
+            mapEditor.selectedId = '';
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function clearCurrentMapLayer() {
+            const list = getMapCurrentLayerObjects();
+            if (!list.length) return;
+            pushMapHistory(mapEditor.activeLayer);
+            mapEditor.annotationsByLayer[mapEditor.activeLayer] = [];
+            mapEditor.selectedId = '';
+            mapEditor.currentRoute = [];
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function handleMapCanvasMouseDown(event) {
+            if (!appFiles.mapFile || !mapEditor.baseImage) return;
+            const point = getMapPointFromEvent(event);
+            mapEditor.pointerMap = point;
+            if (mapEditor.tool === 'route') {
+                mapEditor.currentRoute.push(point);
+                renderMapEditor();
+                return;
+            }
+            
+if (mapEditor.tool === 'text') {
+    const hitText = findMapObjectAt(point);
+    if (hitText && hitText.type === 'text') {
+        mapEditor.selectedId = hitText.id;
+        pushMapHistory(mapEditor.activeLayer);
+        mapEditor.dragInfo = { id: hitText.id, start: point, snapshot: deepClone(hitText) };
+        updateMapCanvasCursor(point);
+        renderMapEditor();
+        return;
+    }
+    const text = (document.getElementById('mapTextInput').value || '').trim() || prompt('请输入文字标注内容：', mapEditor.textDraft || '');
+    if (!text) return;
+    mapEditor.textDraft = text;
+    addMapObject({ id: createId('text'), type:'text', x: point.x, y: point.y, text, color:'#ffffff', size:24 });
+    mapEditor.tool = 'select';
+    renderMapEditor();
+    queueSaveDraft();
+    return;
+}
+
+            if (mapEditor.tool === 'marker') {
+                mapEditor.markerType = document.getElementById('mapMarkerType').value || 'start';
+                addMapObject({ id: createId('marker'), type:'marker', x: point.x, y: point.y, markerType: mapEditor.markerType, size:32, color:'#1e50a0' });
+                return;
+            }
+            const hit = findMapObjectAt(point);
+            mapEditor.selectedId = hit ? hit.id : '';
+            if (hit) {
+                pushMapHistory(mapEditor.activeLayer);
+                mapEditor.dragInfo = { id: hit.id, start: point, snapshot: deepClone(hit) };
+            } else {
+                mapEditor.dragInfo = null;
+            }
+            updateMapCanvasCursor(point);
+            renderMapEditor();
+        }
+        function handleMapCanvasMouseMove(event) {
+            if (!appFiles.mapFile || !mapEditor.baseImage) return;
+            const point = getMapPointFromEvent(event);
+            mapEditor.pointerMap = point;
+            if (mapEditor.tool === 'route') {
+                updateMapCanvasCursor(point);
+                renderMapEditor();
+                return;
+            }
+            if (!mapEditor.dragInfo) {
+                updateMapCanvasCursor(point);
+                return;
+            }
+            const list = getMapCurrentLayerObjects();
+            const obj = list.find(item => item.id === mapEditor.dragInfo.id);
+            if (!obj) return;
+            const dx = point.x - mapEditor.dragInfo.start.x;
+            const dy = point.y - mapEditor.dragInfo.start.y;
+            const snapshot = mapEditor.dragInfo.snapshot;
+            if (obj.type === 'marker' || obj.type === 'text') {
+                obj.x = snapshot.x + dx;
+                obj.y = snapshot.y + dy;
+            } else if (obj.type === 'polyline') {
+                obj.points = snapshot.points.map(pt => ({ x: pt.x + dx, y: pt.y + dy }));
+            }
+            updateMapCanvasCursor(point);
+            renderMapEditor();
+        }
+        function handleMapCanvasMouseUp() {
+            if (mapEditor.dragInfo) {
+                mapEditor.dragInfo = null;
+                queueSaveDraft();
+            }
+            updateMapCanvasCursor(mapEditor.pointerMap);
+        }
+        function handleMapCanvasDoubleClick() {
+            if (mapEditor.tool === 'route') {
+                finishCurrentRoute();
+            }
+        }
+        function bindMapEditorCanvasEvents() {
+            const canvas = document.getElementById('mapEditorCanvas');
+            if (!canvas || canvas.dataset.bound === '1') return;
+            canvas.dataset.bound = '1';
+            canvas.addEventListener('mousedown', handleMapCanvasMouseDown);
+            canvas.addEventListener('mousemove', handleMapCanvasMouseMove);
+            canvas.addEventListener('mouseup', handleMapCanvasMouseUp);
+            canvas.addEventListener('mouseleave', handleMapCanvasMouseUp);
+            canvas.addEventListener('dblclick', handleMapCanvasDoubleClick);
+        }
+        async function exportAnnotatedLayerBlob(layerKey) {
+            if (!appFiles.mapFile || !mapEditor.baseImage) return null;
+            const canvas = document.createElement('canvas');
+            canvas.width = mapEditor.naturalWidth;
+            canvas.height = mapEditor.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(mapEditor.baseImage, 0, 0, canvas.width, canvas.height);
+            const legendObjects = [];
+            if (layerKey !== MAP_GLOBAL_LAYER) {
+                const globalObjs = mapEditor.annotationsByLayer[MAP_GLOBAL_LAYER] || [];
+                renderMapObjects(ctx, globalObjs, 1, 1);
+                legendObjects.push(...globalObjs);
+            }
+            const currentObjs = mapEditor.annotationsByLayer[layerKey] || [];
+            renderMapObjects(ctx, currentObjs, 1, 1);
+            legendObjects.push(...currentObjs);
+            drawMapLegend(ctx, legendObjects, 1);
+            return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        }
+        async function appendAnnotatedMapFiles(formData) {
+            ensureMapAnnotationLayers();
+            if (!mapHasAnyAnnotations()) {
+                formData.append('map_annotation_json', JSON.stringify(serializeMapEditorState()));
+                return;
+            }
+            const globalObjects = mapEditor.annotationsByLayer[MAP_GLOBAL_LAYER] || [];
+            if (globalObjects.length) {
+                const blob = await exportAnnotatedLayerBlob(MAP_GLOBAL_LAYER);
+                if (blob) {
+                    formData.append('map_annotated_default', new File([blob], 'map_annotated_default.png', { type: 'image/png' }));
+                }
+            }
+            let count = 0;
+            for (const dept of departments) {
+                const items = mapEditor.annotationsByLayer[dept] || [];
+                if (!items.length) continue;
+                const blob = await exportAnnotatedLayerBlob(dept);
+                if (!blob) continue;
+                formData.append(`map_annotated_dept_${count}`, new File([blob], `${sanitizeNamePart(dept)}_map.png`, { type: 'image/png' }));
+                formData.append(`map_annotated_dept_name_${count}`, dept);
+                count += 1;
+            }
+            formData.append('map_annotated_count', String(count));
+            formData.append('map_annotation_json', JSON.stringify(serializeMapEditorState()));
+        }
+        function onMapLayerChange(value) {
+            ensureMapAnnotationLayers();
+            mapEditor.activeLayer = value || MAP_GLOBAL_LAYER;
+            mapEditor.selectedId = '';
+            mapEditor.currentRoute = [];
+            renderMapEditor();
+            queueSaveDraft();
+        }
+        function onMapTextInputChange(value) {
+            mapEditor.textDraft = value || '';
+            queueSaveDraft();
+        }
+        function onMapMarkerTypeChange(value) {
+            mapEditor.markerType = value || 'start';
+            queueSaveDraft();
+        }
+
+        function renderAll() {
+            ensureUiDefaults();
+            updateBaseInfo();
+            renderUploadSelectors();
+            renderMapEditor();
+            renderDoorPhotos();
+            renderNavStats();
+            renderJumpList();
+            renderPrecheckPanel();
+            renderPreviewSection();
+            renderNavWorkspace();
+            updateDraftStatus();
+            document.getElementById('togglePreviewBtn').textContent = uiState.previewVisible === false ? '显示PDF预览' : '隐藏PDF预览';
+        }
+        function togglePreviewSection() {
+            uiState.previewVisible = uiState.previewVisible === false;
+            renderPreviewSection();
+            document.getElementById('togglePreviewBtn').textContent = uiState.previewVisible === false ? '显示PDF预览' : '隐藏PDF预览';
+            queueSaveDraft();
+        }
+        function toggleDeptGroup(token) {
+            uiState.collapsed[token] = !uiState.collapsed[token];
+            uiState.activeDept = tokenToDept(token);
+            renderNavWorkspace();
+            renderJumpList();
+            queueSaveDraft();
+        }
+        function expandAllGroups() {
+            getAllDeptList(true).forEach(dept => { uiState.collapsed[deptToken(dept)] = false; });
+            renderNavWorkspace();
+            queueSaveDraft();
+        }
+        function collapseAllGroups() {
+            getAllDeptList(true).forEach(dept => { uiState.collapsed[deptToken(dept)] = true; });
+            renderNavWorkspace();
+            queueSaveDraft();
+        }
+        function jumpToDept(token) {
+            const dept = tokenToDept(token);
+            setActiveDept(dept, true);
+            renderNavWorkspace();
+        }
+        function renumberDept(token) {
+            const dept = tokenToDept(token);
+            normalizeDeptSequences(dept);
+            renderAll();
+            queueSaveDraft();
+        }
+        function toggleNavSelected(id, checked) {
+            const photo = navPhotos.find(p => p.id === id);
+            if (!photo) return;
+            photo.selected = !!checked;
+            renderNavStats();
+            renderNavWorkspace();
+            queueSaveDraft();
+        }
+        function selectAllDept(token, selected) {
+            const dept = tokenToDept(token);
+            getDeptPhotos(dept).forEach(photo => { photo.selected = selected; });
+            renderAll();
+            queueSaveDraft();
+        }
+        function deleteSelectedInDept(token) {
+            const dept = tokenToDept(token);
+            const selectedIds = new Set(getDeptPhotos(dept).filter(photo => photo.selected).map(photo => photo.id));
+            if (!selectedIds.size) return;
+            navPhotos.filter(photo => selectedIds.has(photo.id)).forEach(revokePreview);
+            navPhotos = navPhotos.filter(photo => !selectedIds.has(photo.id));
+            normalizeDeptSequences(dept);
+            renderAll();
+            queueSaveDraft();
+        }
+        function applyBatchArrow(token) {
+            const dept = tokenToDept(token);
+            const safeKey = safeDomKey(dept);
+            const value = document.getElementById(`batchArrow_${safeKey}`).value;
+            if (!value) return;
+            getDeptPhotos(dept).filter(photo => photo.selected).forEach(photo => { photo.arrow = value; });
+            renderAll();
+            queueSaveDraft();
+        }
+        function cascadeArrow(token) {
+            const dept = tokenToDept(token);
+            const photos = getDeptPhotos(dept);
+            for (let i = 1; i < photos.length; i++) {
+                photos[i].arrow = photos[i - 1].arrow;
+            }
+            renderAll();
+            queueSaveDraft();
+        }
+        function cascadeText(token) {
+            const dept = tokenToDept(token);
+            const photos = getDeptPhotos(dept);
+            for (let i = 1; i < photos.length; i++) {
+                if (!(photos[i].text || '').trim()) {
+                    photos[i].text = photos[i - 1].text || '';
+                }
+            }
+            renderAll();
+            queueSaveDraft();
+        }
+        function copyPrevArrow(id) {
+            const photo = navPhotos.find(item => item.id === id);
+            if (!photo) return;
+            const photos = getDeptPhotos(photo.dept);
+            const idx = photos.findIndex(item => item.id === id);
+            if (idx <= 0) return;
+            photo.arrow = photos[idx - 1].arrow;
+            renderAll();
+            queueSaveDraft();
+        }
+        function copyPrevText(id) {
+            const photo = navPhotos.find(item => item.id === id);
+            if (!photo) return;
+            const photos = getDeptPhotos(photo.dept);
+            const idx = photos.findIndex(item => item.id === id);
+            if (idx <= 0) return;
+            photo.text = photos[idx - 1].text || '';
+            renderAll();
+            queueSaveDraft();
+        }
+        function changeNavSeq(id, value) {
+            const photo = navPhotos.find(item => item.id === id);
+            if (!photo) return;
+            const dept = photo.dept || '';
+            const photos = getDeptPhotos(dept).filter(item => item.id !== id);
+            const desired = Math.max(1, Math.min(photos.length + 1, Number(value || 1)));
+            photos.splice(desired - 1, 0, photo);
+            photos.forEach((item, idx) => { item.seq = idx + 1; });
+            renderAll();
+            queueSaveDraft();
+        }
+        function updateNavPhoto(id, field, value) {
+            const photo = navPhotos.find(item => item.id === id);
+            if (!photo) return;
+            if (field === 'dept') {
+                const oldDept = photo.dept || '';
+                photo.dept = value || '';
+                normalizeDeptSequences(oldDept);
+                normalizeDeptSequences(photo.dept || '');
+                photo.seq = getDeptPhotos(photo.dept || '').length;
+                uiState.activeDept = photo.dept || '';
+                uiState.collapsed[deptToken(photo.dept || '')] = false;
+            } else {
+                photo[field] = field === 'arrow' ? normalizeNavArrowDirection(value) : value;
+            }
+            normalizeDeptSequences(photo.dept || '');
+            renderAll();
+            queueSaveDraft();
+        }
+        function deleteNavPhoto(id) {
+            const idx = navPhotos.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const dept = navPhotos[idx].dept || '';
+            revokePreview(navPhotos[idx]);
+            navPhotos.splice(idx, 1);
+            normalizeDeptSequences(dept);
+            renderAll();
+            queueSaveDraft();
+        }
+        function onNavDragStart(event, id, token) {
+            dragState = { id, dept: tokenToDept(token) };
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', id);
+        }
+        function onNavDragOver(event, targetId, token) {
+            if (!dragState.id) return;
+            const dept = tokenToDept(token);
+            if ((dragState.dept || '') !== (dept || '')) return;
+            event.preventDefault();
+            const card = event.currentTarget;
+            if (card) card.classList.add('drag-over');
+        }
+        function onNavDragLeave(event) {
+            const card = event.currentTarget;
+            if (card) card.classList.remove('drag-over');
+        }
+        function onNavDrop(event, targetId, token) {
+            const dept = tokenToDept(token);
+            if ((dragState.dept || '') !== (dept || '')) {
+                dragState = { id: null, dept: '' };
+                return;
+            }
+            event.preventDefault();
+            document.querySelectorAll('.nav-photo-card').forEach(el => el.classList.remove('drag-over'));
+            const sourceId = dragState.id;
+            if (!sourceId || sourceId === targetId) {
+                dragState = { id: null, dept: '' };
+                return;
+            }
+            const photos = getDeptPhotos(dept);
+            const fromIdx = photos.findIndex(item => item.id === sourceId);
+            const toIdx = photos.findIndex(item => item.id === targetId);
+            if (fromIdx === -1 || toIdx === -1) {
+                dragState = { id: null, dept: '' };
+                return;
+            }
+            const [moved] = photos.splice(fromIdx, 1);
+            photos.splice(toIdx, 0, moved);
+            photos.forEach((item, idx) => { item.seq = idx + 1; });
+            dragState = { id: null, dept: '' };
+            renderAll();
+            queueSaveDraft();
+        }
+        function onNavDragEnd() {
+            dragState = { id: null, dept: '' };
+            document.querySelectorAll('.nav-photo-card').forEach(el => el.classList.remove('drag-over'));
+        }
+        function runPrecheckAndScroll() {
+            const report = renderPrecheckPanel();
+            document.getElementById('precheckPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return report;
+        }
+        const BACKEND_URL_STORAGE_KEY = 'handbook_backend_base_url';
+        function normalizeBackendBaseUrl(url) {
+            return String(url || '').trim().replace(/\/$/, '');
+        }
+        function getBackendBaseUrl() {
+            const input = document.getElementById('backendBaseUrl');
+            const value = input ? input.value : '';
+            return normalizeBackendBaseUrl(value || localStorage.getItem(BACKEND_URL_STORAGE_KEY) || '');
+        }
+        function apiUrl(path) {
+            const base = getBackendBaseUrl();
+            if (!base) {
+                throw new Error('请先填写并保存阿里云后端地址');
+            }
+            return `${base}${path}`;
+        }
+        async function testBackendConnection() {
+            try {
+                const response = await fetch(apiUrl('/'), { method: 'GET' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                alert('后端连接成功。');
+            } catch (err) {
+                alert('后端连接失败：' + err.message + '。请确认后端已部署、已启用 HTTPS，并已配置 CORS。');
+            }
+        }
+        function saveBackendBaseUrl() {
+            const value = getBackendBaseUrl();
+            if (!value) {
+                alert('请先输入阿里云后端地址');
+                return;
+            }
+            localStorage.setItem(BACKEND_URL_STORAGE_KEY, value);
+            document.getElementById('backendBaseUrl').value = value;
+            alert('后端地址已保存。');
+        }
+        function initBackendConfig() {
+            const saved = localStorage.getItem(BACKEND_URL_STORAGE_KEY) || '';
+            const input = document.getElementById('backendBaseUrl');
+            if (input && saved) input.value = saved;
+            const saveBtn = document.getElementById('saveBackendBtn');
+            const testBtn = document.getElementById('testBackendBtn');
+            if (saveBtn) saveBtn.addEventListener('click', saveBackendBaseUrl);
+            if (testBtn) testBtn.addEventListener('click', testBackendConnection);
+        }
+        function updateProgress(percent, message) {
+            document.getElementById('progressFill').style.width = `${Math.max(0, Math.min(100, percent || 0))}%`;
+            document.getElementById('progressText').textContent = message || '处理中...';
+        }
+        function stopProgressPolling() {
+            if (progressTimer) {
+                clearInterval(progressTimer);
+                progressTimer = null;
+            }
+        }
+        async function pollProgress(taskId) {
+            stopProgressPolling();
+            progressTimer = setInterval(async () => {
+                try {
+                    const response = await fetch(apiUrl(`/progress/${encodeURIComponent(taskId)}`));
+                    const result = await response.json();
+                    if (!response.ok) {
+                        updateProgress(100, '任务查询失败：' + (result.error || '未知错误'));
+                        stopProgressPolling();
+                        document.getElementById('generateBtn').disabled = false;
+                        return;
+                    }
+                    updateProgress(result.percent || 0, result.message || '处理中...');
+                    if (result.status === 'done') {
+                        updateProgress(100, '生成完成！正在下载...');
+                        stopProgressPolling();
+                        document.getElementById('generateBtn').disabled = false;
+                        window.location.href = apiUrl('/download/' + encodeURIComponent(result.filename));
+                    } else if (result.status === 'error') {
+                        updateProgress(100, '错误：' + (result.error || result.message || '未知错误'));
+                        stopProgressPolling();
+                        document.getElementById('generateBtn').disabled = false;
+                    }
+                } catch (err) {
+                    updateProgress(100, '网络错误：' + err.message);
+                    stopProgressPolling();
+                    document.getElementById('generateBtn').disabled = false;
+                }
+            }, 800);
+        }
+
+        document.getElementById('excelFile').addEventListener('change', async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            appFiles.excelFile = file;
+            try {
+                const formData = new FormData();
+                formData.append('excel', file);
+                const response = await fetch(apiUrl('/parse_excel'), { method: 'POST', body: formData });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    alert(result.error || 'Excel 解析失败');
+                    return;
+                }
+                departments = result.departments || [];
+                appFiles.customerName = result.customer_name || '';
+                ensureMapAnnotationLayers();
+                ensureUiDefaults();
+                renderAll();
+                queueSaveDraft();
+            } catch (err) {
+                alert('Excel 解析失败：' + err.message);
+            }
+        });
+        document.getElementById('mapFile').addEventListener('change', async function(event) {
+            const file = event.target.files[0];
+            appFiles.mapFile = file || null;
+            if (appFiles.mapFile) {
+                await loadMapFileIntoEditor(appFiles.mapFile, false);
+            } else {
+                resetMapEditorState(true);
+                renderMapEditor();
+            }
+            updateBaseInfo();
+            queueSaveDraft();
+        });
+        document.getElementById('mapLayerSelect').addEventListener('change', function() {
+            onMapLayerChange(this.value);
+        });
+        document.getElementById('mapTextInput').addEventListener('input', function() {
+            onMapTextInputChange(this.value);
+        });
+        document.getElementById('mapMarkerType').addEventListener('change', function() {
+            onMapMarkerTypeChange(this.value);
+        });
+        document.getElementById('mapRouteType').addEventListener('change', function() {
+            changeMapRouteType(this.value);
+        });
+        document.addEventListener('keydown', function(event) {
+            if ((event.key === 'Delete' || event.key === 'Backspace') && document.activeElement && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+                deleteSelectedMapObject();
+            }
+        });
+        initBackendConfig();
+        bindMapEditorCanvasEvents();
+        document.getElementById('doorUploadDept').addEventListener('change', function() {
+            uiState.doorUploadDept = this.value || '';
+            queueSaveDraft();
+        });
+        document.getElementById('navUploadDept').addEventListener('change', function() {
+            uiState.navUploadDept = this.value || '';
+            queueSaveDraft();
+        });
+        document.getElementById('doorPhotoInput').addEventListener('change', function(event) {
+            const files = Array.from(event.target.files || []);
+            const dept = uiState.doorUploadDept || '';
+            files.forEach(file => { doorPhotos.push(makeDoorPhotoRecord(file, dept)); });
+            renderDoorPhotos();
+            queueSaveDraft();
+            event.target.value = '';
+        });
+        document.getElementById('navPhotoInput').addEventListener('change', function(event) {
+            const files = Array.from(event.target.files || []);
+            const dept = uiState.navUploadDept || '';
+            const currentCount = getDeptPhotos(dept).length;
+            const available = Math.max(0, MAX_NAV_PER_DEPT - currentCount);
+            if (available <= 0) {
+                alert(`${getDeptLabel(dept)} 已达到 ${MAX_NAV_PER_DEPT} 张上限。`);
+                event.target.value = '';
+                return;
+            }
+            const accepted = files.slice(0, available);
+            accepted.forEach(file => {
+                const item = makeNavPhotoRecord(file, dept);
+                navPhotos.push(item);
+            });
+            normalizeDeptSequences(dept);
+            uiState.activeDept = dept;
+            uiState.collapsed[deptToken(dept)] = false;
+            renderAll();
+            queueSaveDraft();
+            if (files.length > accepted.length) {
+                alert(`只导入了前 ${accepted.length} 张，${getDeptLabel(dept)} 每科室最多 ${MAX_NAV_PER_DEPT} 张。`);
+            }
+            event.target.value = '';
+        });
+        document.getElementById('generateForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const report = runPrecheckAndScroll();
+            if (report.errors.length) {
+                alert('请先处理预检中的问题后再生成。');
+                return;
+            }
+            if (!appFiles.excelFile) {
+                alert('请先上传 Excel 文件');
+                return;
+            }
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            document.getElementById('progressContainer').style.display = 'block';
+            updateProgress(1, '正在上传文件并创建任务...');
+            await saveDraftNow(false);
+            normalizeAllSequences();
+            const formData = new FormData();
+            formData.append('excel', appFiles.excelFile);
+            if (appFiles.mapFile) {
+                formData.append('map', appFiles.mapFile);
+                await appendAnnotatedMapFiles(formData);
+            }
+            doorPhotos.forEach((photo, idx) => {
+                formData.append(`door_photo_${idx}`, photo.file, photo.file.name);
+                formData.append(`door_dept_${idx}`, photo.dept || '');
+            });
+            formData.append('door_count', String(doorPhotos.length));
+            navPhotos.sort((a, b) => (a.dept || '').localeCompare(b.dept || '') || Number(a.seq || 999999) - Number(b.seq || 999999) || Number(a.createdAt || 0) - Number(b.createdAt || 0));
+            navPhotos.forEach((photo, idx) => {
+                formData.append(`nav_photo_${idx}`, photo.file, photo.file.name);
+                formData.append(`nav_dept_${idx}`, photo.dept || '');
+                formData.append(`nav_arrow_${idx}`, normalizeNavArrowDirection(photo.arrow || 'straight'));
+                formData.append(`nav_overlay_${idx}`, photo.overlay || '');
+                formData.append(`nav_text_${idx}`, photo.text || '');
+                formData.append(`nav_seq_${idx}`, String(photo.seq || idx + 1));
+                formData.append(`nav_created_at_${idx}`, String(photo.createdAt || idx));
+            });
+            formData.append('nav_count', String(navPhotos.length));
+            try {
+                const response = await fetch(apiUrl('/generate'), { method: 'POST', body: formData });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    updateProgress(100, '错误：' + (result.error || '未知错误'));
+                    btn.disabled = false;
+                    return;
+                }
+                currentTaskId = result.task_id;
+                updateProgress(2, '任务已创建，开始生成...');
+                pollProgress(currentTaskId);
+            } catch (err) {
+                updateProgress(100, '网络错误：' + err.message);
+                btn.disabled = false;
+            }
+        });
+
+        window.toggleDeptGroup = toggleDeptGroup;
+        window.jumpToDept = jumpToDept;
+        window.expandAllGroups = expandAllGroups;
+        window.collapseAllGroups = collapseAllGroups;
+        window.updateDoorPhotoDept = updateDoorPhotoDept;
+        window.deleteDoorPhoto = deleteDoorPhoto;
+        window.clearDoorPhotos = clearDoorPhotos;
+        window.togglePreviewSection = togglePreviewSection;
+        window.selectAllDept = selectAllDept;
+        window.renumberDept = renumberDept;
+        window.cascadeArrow = cascadeArrow;
+        window.cascadeText = cascadeText;
+        window.applyBatchArrow = applyBatchArrow;
+        window.deleteSelectedInDept = deleteSelectedInDept;
+        window.toggleNavSelected = toggleNavSelected;
+        window.changeNavSeq = changeNavSeq;
+        window.updateNavPhoto = updateNavPhoto;
+        window.deleteNavPhoto = deleteNavPhoto;
+        window.copyPrevArrow = copyPrevArrow;
+        window.copyPrevText = copyPrevText;
+        window.onNavDragStart = onNavDragStart;
+        window.onNavDragOver = onNavDragOver;
+        window.onNavDragLeave = onNavDragLeave;
+        window.onNavDrop = onNavDrop;
+        window.onNavDragEnd = onNavDragEnd;
+        window.runPrecheckAndScroll = runPrecheckAndScroll;
+        window.restoreSavedDraft = restoreSavedDraft;
+        window.clearSavedDraft = clearSavedDraft;
+        window.saveDraftNow = saveDraftNow;
+        window.setMapTool = setMapTool;
+        window.finishCurrentRoute = finishCurrentRoute;
+        window.cancelCurrentRoute = cancelCurrentRoute;
+        window.undoMapAction = undoMapAction;
+        window.redoMapAction = redoMapAction;
+        window.deleteSelectedMapObject = deleteSelectedMapObject;
+        window.clearCurrentMapLayer = clearCurrentMapLayer;
+        window.setMapZoom = setMapZoom;
+
+        checkDraftBanner();
+        bindMapEditorCanvasEvents();
+        renderAll();
+    </script>
+</body>
+</html>
